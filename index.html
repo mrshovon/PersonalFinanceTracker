@@ -3,314 +3,270 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Finance Tracker - jQuery & Bootstrap 5</title>
-    <!-- Bootstrap 5 CSS CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <!-- Custom Styles -->
+    <title>Personal Finance Tracker Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
     <style>
-        body {
-            background-color: #f8f9fa;
-        }
-        .header {
-            background-color: #0d6efd; /* Bootstrap primary color */
-            color: white;
-            padding: 2rem 0;
-            margin-bottom: 2rem;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        .balance-card, .income-card, .expense-card {
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            text-align: center;
-            padding: 1rem;
-            transition: transform 0.2s;
-        }
-        .balance-card:hover, .income-card:hover, .expense-card:hover {
-            transform: translateY(-3px);
-        }
-        .balance-card { background-color: #e3f2fd; color: #0d6efd; } /* Light blue */
-        .income-card { background-color: #e6ffed; color: #198754; } /* Light green */
-        .expense-card { background-color: #ffebe6; color: #dc3545; } /* Light red */
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .header { background: linear-gradient(135deg, #0d6efd 0%, #004085 100%); color: white; padding: 2rem 0; margin-bottom: 2rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        
+        /* Summary Cards */
+        .summary-card { border-radius: 15px; border: none; padding: 1.5rem; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .balance-card { background-color: #e3f2fd; color: #0d6efd; }
+        .income-card { background-color: #e6ffed; color: #198754; }
+        .expense-card { background-color: #ffebe6; color: #dc3545; }
+        .savings-card { background-color: #f3e5f5; color: #8e24aa; }
+        .card-value { font-size: 1.6rem; font-weight: 800; }
+        
+        .form-card { border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .badge-savings { background-color: #8e24aa; color: white; }
+        
+        /* Delete Button */
+        .delete-btn { color: #dc3545; cursor: pointer; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+        .delete-btn:hover { color: #a71d2a; }
 
-        .card-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
-        /* Adjusted card values for Taka */
-        .card-value {
-            font-size: 1.8rem;
-            font-weight: 700;
-        }
-        .transaction-table th {
-            font-weight: 600;
-        }
-        .form-card {
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
+        /* PDF Printing Fixes */
+        #pdf-area { background: #fff; }
     </style>
 </head>
 <body>
 
-    <!-- Header Section -->
-    <div class="header">
-        <div class="container text-center">
-            <h1>Personal Finance Tracker</h1>
-            
+    <div class="header text-center">
+        <div class="container">
+            <h1 class="fw-bold">Personal Finance Tracker</h1>
+            <p class="mb-0">Track your Income, Expenses, and Savings</p>
         </div>
     </div>
 
     <div class="container">
-        <!-- Summary Cards -->
-        <div class="row g-4 mb-5">
-            <div class="col-md-4">
-                <div class="balance-card">
-                    <div class="card-title">NET BALANCE</div>
-                    <div class="card-value" id="balance-value">৳0.00</div>
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="summary-card balance-card text-center">
+                    <small class="fw-bold">NET BALANCE</small>
+                    <div id="balance-value" class="card-value">৳0.00</div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="income-card">
-                    <div class="card-title">TOTAL INCOME</div>
-                    <div class="card-value" id="income-value">৳0.00</div>
+            <div class="col-6 col-md-3">
+                <div class="summary-card income-card text-center">
+                    <small class="fw-bold">TOTAL INCOME</small>
+                    <div id="income-value" class="card-value">৳0.00</div>
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="expense-card">
-                    <div class="card-title">TOTAL EXPENSES</div>
-                    <div class="card-value" id="expense-value">৳0.00</div>
+            <div class="col-6 col-md-3">
+                <div class="summary-card expense-card text-center">
+                    <small class="fw-bold">TOTAL EXPENSES</small>
+                    <div id="expense-value" class="card-value">৳0.00</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="summary-card savings-card text-center">
+                    <small class="fw-bold">TOTAL SAVINGS</small>
+                    <div id="savings-value" class="card-value">৳0.00</div>
                 </div>
             </div>
         </div>
 
         <div class="row">
-            <!-- Add Transaction Form -->
-            <div class="col-lg-5 mb-4">
-                <div class="card p-4 form-card">
-                    <h5 class="card-title text-primary mb-3">Add New Transaction</h5>
+            <div class="col-lg-4">
+                <div class="card p-4 form-card mb-4">
+                    <h5 class="text-primary mb-3">Add Transaction</h5>
                     <form id="transaction-form">
-                        <!-- Type Selector -->
-                        <div class="mb-3">
-                            <label for="type" class="form-label">Type</label>
-                            <select class="form-select" id="type" required>
+                        <div class="mb-2">
+                            <label class="small fw-bold">Type</label>
+                            <select id="type" class="form-select" required>
                                 <option value="income">Income</option>
                                 <option value="expense">Expense</option>
+                                <option value="savings">Savings</option>
                             </select>
                         </div>
-                        <!-- Description -->
-                        <div class="mb-3">
-                            <label for="description" class="form-label">Description</label>
-                            <input type="text" class="form-control" id="description" placeholder="e.g., Salary, Groceries, Rent" required>
+                        <div class="mb-2">
+                            <label class="small fw-bold">Description</label>
+                            <input type="text" id="description" class="form-control" placeholder="e.g., Salary" required>
                         </div>
-                        <!-- Date Field (NEW) -->
-                        <div class="mb-3">
-                            <label for="date" class="form-label">Date</label>
-                            <input type="date" class="form-control" id="date" required>
+                        <div class="mb-2">
+                            <label class="small fw-bold">Date</label>
+                            <input type="date" id="date" class="form-control" required>
                         </div>
-                        <!-- Amount (UPDATED LABEL) -->
                         <div class="mb-3">
-                            <label for="amount" class="form-label">Amount (৳)</label>
-                            <input type="number" step="0.01" min="0.01" class="form-control" id="amount" required>
+                            <label class="small fw-bold">Amount (৳)</label>
+                            <input type="number" step="0.01" min="0.01" id="amount" class="form-control" required>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Add Transaction</button>
+                        <button type="submit" class="btn btn-primary w-100">Add Entry</button>
                     </form>
+                </div>
+
+                <div class="card p-4 form-card mb-4 bg-light border">
+                    <h5 class="text-secondary mb-3">Generate Report</h5>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="small">From</label>
+                            <input type="date" id="report-start" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-6">
+                            <label class="small">To</label>
+                            <input type="date" id="report-end" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <button class="btn btn-dark btn-sm mt-3 w-100" onclick="generateReport()">Preview & Download PDF</button>
                 </div>
             </div>
 
-            <!-- Transaction History -->
-            <div class="col-lg-7">
+            <div class="col-lg-8">
                 <div class="card p-4 form-card">
-                    <h5 class="card-title text-primary mb-3">History</h5>
+                    <h5 class="text-primary mb-3">Transaction History</h5>
                     <div class="table-responsive">
-                        <table class="table table-hover transaction-table">
+                        <table class="table align-middle">
                             <thead>
                                 <tr>
+                                    <th>Date</th>
                                     <th>Description</th>
-                                    <th>Date</th> <!-- Added Date Column Header -->
-                                    <th class="text-end">Amount</th>
                                     <th>Type</th>
+                                    <th class="text-end">Amount</th>
                                     <th class="text-center">Action</th>
                                 </tr>
                             </thead>
-                            <tbody id="transaction-list">
-                                <!-- Transactions will be inserted here by jQuery -->
-                            </tbody>
+                            <tbody id="transaction-list"></tbody>
                         </table>
                     </div>
-                    <!-- Empty State Message -->
-                    <p id="empty-message" class="text-center text-muted mt-3" style="display: none;">No transactions yet. Start tracking!</p>
+                    <p id="empty-message" class="text-center text-muted py-4">No transactions recorded.</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap JS Bundle (includes Popper) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-    <!-- jQuery CDN -->
+    <div class="modal fade" id="reportModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title">Financial Report Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div id="pdf-area" style="padding: 0; margin: 0;">
+                        </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button class="btn btn-success w-100" onclick="downloadPDF()">Save PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        // --- Global Variables and Initialization ---
-
-        // Key for localStorage
-        const STORAGE_KEY = 'finance_tracker_transactions';
-
-        // Load transactions from localStorage or initialize an empty array
+        const STORAGE_KEY = 'finance_tracker_v3_fixed';
         let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 
-        // Function to save the transactions array to localStorage
-        function saveTransactions() {
+        function formatCurrency(num) {
+            return '৳' + parseFloat(num).toLocaleString(undefined, {minimumFractionDigits: 2});
+        }
+
+        function refreshUI() {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
-        }
+            let t = { income: 0, expense: 0, savings: 0 };
+            const $list = $('#transaction-list').empty();
 
-        // Function to format currency (UPDATED TO USE BANGLADESHI TAKA SYMBOL '৳')
-        function formatCurrency(amount) {
-            // Use Math.abs to handle negative numbers, and to format them only after calculation
-            return '৳' + Math.abs(amount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-        }
+            if(transactions.length === 0) $('#empty-message').show(); else $('#empty-message').hide();
 
-        // Function to calculate and update the summary cards
-        function calculateSummary() {
-            let totalIncome = 0;
-            let totalExpenses = 0;
-
-            $.each(transactions, function(index, t) {
-                const amount = parseFloat(t.amount);
-                // Ensure date property exists for older entries
-                if (!t.date) {
-                    t.date = new Date(t.id).toISOString().slice(0, 10);
-                }
-
-                if (t.type === 'income') {
-                    totalIncome += amount;
-                } else {
-                    totalExpenses += amount;
-                }
-            });
-
-            const netBalance = totalIncome - totalExpenses;
-
-            // Update DOM elements using jQuery
-            $('#income-value').text(formatCurrency(totalIncome));
-            $('#expense-value').text(formatCurrency(totalExpenses));
-
-            // Apply color class based on net balance
-            const balanceElement = $('#balance-value');
-            balanceElement.text(formatCurrency(netBalance));
-            balanceElement.removeClass('text-success text-danger');
-
-            if (netBalance >= 0) {
-                $('#balance-value').closest('.balance-card').css('background-color', '#e3f2fd');
-                balanceElement.addClass('text-primary');
-            } else {
-                $('#balance-value').closest('.balance-card').css('background-color', '#ffebe6');
-                balanceElement.addClass('text-danger');
-            }
-        }
-
-        // Function to render the transaction list
-        function renderTransactions() {
-            const $list = $('#transaction-list');
-            $list.empty(); // Clear existing list
-
-            if (transactions.length === 0) {
-                $('#empty-message').show();
-                return;
-            } else {
-                $('#empty-message').hide();
-            }
-
-            // Loop through transactions and create table rows
-            $.each(transactions, function(index, t) {
-                // Determine text color and sign
-                const isIncome = t.type === 'income';
-                const textColorClass = isIncome ? 'text-success' : 'text-danger';
-                const sign = isIncome ? '+' : '-';
-                
-                // Format date for display (e.g., YYYY-MM-DD to DD/MM/YYYY or just keep YYYY-MM-DD for consistency)
-                const displayDate = t.date || ''; 
-
-                const row = `
+            [...transactions].sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(item => {
+                t[item.type] += item.amount;
+                let badge = item.type === 'income' ? 'bg-success' : (item.type === 'savings' ? 'badge-savings' : 'bg-danger');
+                $list.append(`
                     <tr>
-                        <td>${t.description}</td>
-                        <td>${displayDate}</td> <!-- Display Date -->
-                        <td class="text-end fw-bold ${textColorClass}">
-                            ${sign}${formatCurrency(t.amount)}
-                        </td>
-                        <td>
-                            <span class="badge ${isIncome ? 'bg-success' : 'bg-danger'}">${t.type.toUpperCase()}</span>
-                        </td>
-                        <td class="text-center">
-                            <button class="btn btn-sm btn-outline-secondary delete-btn" data-id="${t.id}">
-                                Remove
-                            </button>
-                        </td>
+                        <td class="small">${item.date}</td>
+                        <td>${item.description}</td>
+                        <td><span class="badge ${badge}">${item.type.toUpperCase()}</span></td>
+                        <td class="text-end fw-bold">${formatCurrency(item.amount)}</td>
+                        <td class="text-center"><a class="delete-btn" onclick="deleteItem(${item.id})">Remove</a></td>
                     </tr>
-                `;
-                $list.append(row);
+                `);
             });
 
-            // Re-attach event listeners after rendering
-            $('.delete-btn').on('click', function() {
-                const id = $(this).data('id');
-                deleteTransaction(id);
-            });
-
-            calculateSummary();
+            $('#income-value').text(formatCurrency(t.income));
+            $('#expense-value').text(formatCurrency(t.expense));
+            $('#savings-value').text(formatCurrency(t.savings));
+            $('#balance-value').text(formatCurrency(t.income - t.expense - t.savings));
         }
 
-        // Function to handle adding a new transaction
-        $('#transaction-form').on('submit', function(e) {
-            e.preventDefault(); // Prevent default form submission
-
-            const transactionDate = $('#date').val();
-
-            const newTransaction = {
-                id: Date.now(), // Simple unique ID using timestamp
+        $('#transaction-form').submit(function(e) {
+            e.preventDefault();
+            transactions.push({
+                id: Date.now(),
                 type: $('#type').val(),
-                description: $('#description').val().trim(),
-                // Capture the date from the new input field
-                date: transactionDate, 
-                amount: parseFloat($('#amount').val()),
-            };
-
-            // Basic validation check
-            if (!newTransaction.description || !newTransaction.date || isNaN(newTransaction.amount) || newTransaction.amount <= 0) {
-                // Display error message
-                alert('Please ensure Description, Date, and a valid Amount are filled correctly.');
-                return;
-            }
-
-            // Add to array, save, and re-render
-            transactions.push(newTransaction);
-            saveTransactions();
-            renderTransactions();
-
-            // Clear the form inputs (except Type and Date)
-            $('#description').val('');
-            $('#amount').val('');
-            $('#description').focus();
+                description: $('#description').val(),
+                date: $('#date').val(),
+                amount: parseFloat($('#amount').val())
+            });
+            refreshUI();
+            this.reset();
+            $('#date').val(new Date().toISOString().slice(0, 10));
         });
 
-        // Function to delete a transaction
-        function deleteTransaction(id) {
-            // Filter out the transaction with the matching ID
-            transactions = transactions.filter(t => t.id !== id);
-            
-            // Save the updated list and re-render
-            saveTransactions();
-            renderTransactions();
+        function deleteItem(id) {
+            if(confirm("Delete this entry?")) {
+                transactions = transactions.filter(t => t.id !== id);
+                refreshUI();
+            }
         }
 
-        // --- Document Ready Handler (jQuery's equivalent of DOMContentLoaded) ---
-        $(document).ready(function() {
-            // Set today's date as the default value for the new date input for better UX
-            const today = new Date().toISOString().slice(0, 10);
-            $('#date').val(today);
+        function generateReport() {
+            const start = $('#report-start').val(), end = $('#report-end').val();
+            if(!start || !end) return alert("Select dates");
 
-            renderTransactions();
+            const filtered = transactions.filter(t => t.date >= start && t.date <= end).sort((a,b) => new Date(a.date) - new Date(b.date));
+            let totals = { income: 0, expense: 0, savings: 0 }, rows = '';
+            
+            filtered.forEach(t => {
+                totals[t.type] += t.amount;
+                rows += `<tr style="page-break-inside: avoid;"><td style="border: 1px solid #ddd; padding: 8px;">${t.date}</td><td style="border: 1px solid #ddd; padding: 8px;">${t.description}</td><td style="border: 1px solid #ddd; padding: 8px;">${t.type.toUpperCase()}</td><td style="border: 1px solid #ddd; padding: 8px; text-align: right;">${formatCurrency(t.amount)}</td></tr>`;
+            });
+
+            // Added a wrapper div with 0 top margin to prevent the gap
+            const html = `
+                <div style="padding: 30px; margin-top: 0;">
+                    <div style="text-align: center; border-bottom: 2px solid #0d6efd; padding-bottom: 15px; margin-bottom: 20px;">
+                        <h2 style="margin: 0; color: #0d6efd;">Financial Statement</h2>
+                        <p style="margin: 5px 0;"><strong>${start}</strong> to <strong>${end}</strong></p>
+                    </div>
+                    <h4 style="margin-bottom: 10px;">Summary</h4>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
+                        <tr style="background:#f9f9f9;"><td style="border: 1px solid #ddd; padding: 10px;">Income</td><td style="border: 1px solid #ddd; padding: 10px; text-align: right; color: green;">+ ${formatCurrency(totals.income)}</td></tr>
+                        <tr style="background:#f9f9f9;"><td style="border: 1px solid #ddd; padding: 10px;">Expenses</td><td style="border: 1px solid #ddd; padding: 10px; text-align: right; color: red;">- ${formatCurrency(totals.expense)}</td></tr>
+                        <tr style="background:#f9f9f9;"><td style="border: 1px solid #ddd; padding: 10px;">Savings</td><td style="border: 1px solid #ddd; padding: 10px; text-align: right; color: purple;">${formatCurrency(totals.savings)}</td></tr>
+                        <tr style="background:#eee;"><td style="border: 1px solid #ddd; padding: 10px;"><strong>Net Cash Flow</strong></td><td style="border: 1px solid #ddd; padding: 10px; text-align: right; font-weight: bold;">${formatCurrency(totals.income - totals.expense - totals.savings)}</td></tr>
+                    </table>
+                    <h4 style="margin-bottom: 10px;">Transaction Details</h4>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead style="background:#eee;"><tr><th style="border: 1px solid #ddd; padding: 8px;">Date</th><th style="border: 1px solid #ddd; padding: 8px;">Description</th><th style="border: 1px solid #ddd; padding: 8px;">Type</th><th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Amount</th></tr></thead>
+                        <tbody>${rows || '<tr><td colspan="4" style="text-align:center; padding:10px;">No records</td></tr>'}</tbody>
+                    </table>
+                    <div style="margin-top: 30px; text-align: center; font-size: 10px; color: #999; border-top: 1px solid #eee; padding-top: 5px;">Generated on ${new Date().toLocaleString()}</div>
+                </div>`;
+
+            $('#pdf-area').html(html);
+            new bootstrap.Modal('#reportModal').show();
+        }
+
+        function downloadPDF() {
+            const element = document.getElementById('pdf-area');
+            const opt = {
+                margin: 0, // Keep this 0; we use the padding in the inner div for control
+                filename: 'Report.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, y: 0, scrollY: 0 }, // Forces canvas to start at the very top
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+
+        $(document).ready(() => {
+            $('#date').val(new Date().toISOString().slice(0, 10));
+            refreshUI();
         });
     </script>
-
 </body>
 </html>
